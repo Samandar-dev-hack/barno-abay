@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uz" className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}>
+    <html lang="uz" data-scroll-behavior="smooth" className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-bg font-sans text-ink">{children}</body>
     </html>
   );

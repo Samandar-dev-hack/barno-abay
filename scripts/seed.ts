@@ -1,8 +1,11 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { hashPassword } from "../src/lib/auth/password";
 import { slugify } from "../src/lib/format";
 import { createJsonStore } from "../src/lib/store/json-store";
 import { SEED_CATEGORIES, SEED_PALETTE, SEED_PRODUCTS, SEED_REGIONS, abayaSvg } from "../src/lib/store/seed";
+
+const DEMO_ADMIN = { email: "admin@barno.local", password: "demo-parol-2026" };
 
 async function main() {
   const root = process.cwd();
@@ -50,7 +53,9 @@ async function main() {
       await store.saveProduct({ ...saved, stock }, saved.id);
     }
   }
+  await store.createAdmin(DEMO_ADMIN.email, await hashPassword(DEMO_ADMIN.password));
   const products = await store.listProducts({ includeHidden: true });
+  console.log(`Demo admin: ${DEMO_ADMIN.email}`);
   console.log(`Seed tayyor: ${products.length} ta abaya, ${SEED_REGIONS.length} ta viloyat, ${categories.size} ta turkum`);
 }
 
