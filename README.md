@@ -16,6 +16,9 @@ pnpm seed
 pnpm dev
 ```
 
+Windows PowerShell'da `pnpm ...` "running scripts is disabled on this system" xatosini bersa, buyruqlarni
+`pnpm.cmd` bilan yozing: `pnpm.cmd install`, `pnpm.cmd seed`, `pnpm.cmd dev`.
+
 - Sayt: http://localhost:3000
 - Panel: http://localhost:3000/admin — demo admin `pnpm seed` paytida yaratiladi (email va parol `scripts/seed.ts` da).
 - Supabase sozlanmagan bo'lsa, ma'lumotlar `.data/db.json` da, yuklangan rasmlar `public/uploads/` da saqlanadi.
