@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createClient, type PostgrestError } from "@supabase/supabase-js";
 import type { Admin, Category, Order, OrderItem, OrderStatus, Product, Region } from "@/lib/domain/types";
 import { buildProduct, extensionFor, sortProducts, uniqueSlug } from "./shared";
-import type { ShopStore } from "./types";
+import { OrderKeyTakenError, type ShopStore } from "./types";
 
 type Row = Record<string, unknown>;
 
@@ -37,7 +37,11 @@ function toProduct(r: Row): Product {
     categoryId: (r.category_id as string | null) ?? null,
     sizes: (r.sizes as string[]) ?? [],
     colors,
-    stock: ((r.stock as Row[]) ?? []).map((s) => ({ colorId: String(s.color_id), size: String(s.size), inStock: Boolean(s.in_stock) })),
+    stock: ((r.stock as Row[]) ?? []).map((s) => ({
+      colorId: String(s.color_id),
+      size: String(s.size),
+      inStock: Boolean(s.in_stock),
+    })),
     onRail: Boolean(r.on_rail),
     railImage: (r.rail_image as string | null) ?? null,
     isVisible: Boolean(r.is_visible),
@@ -227,23 +231,24 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): ShopSt
     },
 
     async createOrder(draft) {
-      const row = check(
-        await db
-          .from("orders")
-          .insert({
-            order_key: draft.orderKey,
-            customer_name: draft.customerName,
-            phone: draft.phone,
-            region_name: draft.regionName,
-            delivery_fee: draft.deliveryFee,
-            items_total: draft.itemsTotal,
-            total: draft.total,
-            address: draft.address,
-            note: draft.note,
-          })
-          .select("id")
-          .single(),
-      ) as Row;
+      const inserted = await db
+        .from("orders")
+        .insert({
+          order_key: draft.orderKey,
+          customer_name: draft.customerName,
+          phone: draft.phone,
+          region_name: draft.regionName,
+          delivery_fee: draft.deliveryFee,
+          items_total: draft.itemsTotal,
+          total: draft.total,
+          address: draft.address,
+          note: draft.note,
+        })
+        .select("id")
+        .single();
+      if (inserted.error?.code === "23505" && inserted.error.message.includes("order_key"))
+        throw new OrderKeyTakenError(draft.orderKey);
+      const row = check(inserted) as Row;
       const orderId = String(row.id);
       if (draft.items.length) {
         const res = await db.from("order_items").insert(
@@ -273,7 +278,11 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): ShopSt
     },
 
     async countOrdersByPhoneSince(phone, sinceIso) {
-      const res = await db.from("orders").select("id", { count: "exact", head: true }).eq("phone", phone).gte("created_at", sinceIso);
+      const res = await db
+        .from("orders")
+        .select("id", { count: "exact", head: true })
+        .eq("phone", phone)
+        .gte("created_at", sinceIso);
       if (res.error) throw new Error(`Supabase: ${res.error.message}`);
       return res.count ?? 0;
     },
@@ -304,7 +313,9 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): ShopSt
 
     async getAdminByEmail(email) {
       const row = check(await db.from("admins").select("*").eq("email", email.trim().toLowerCase()).maybeSingle()) as Row | null;
-      return row ? ({ id: String(row.id), email: String(row.email), passwordHash: String(row.password_hash) } satisfies Admin) : null;
+      return row
+        ? ({ id: String(row.id), email: String(row.email), passwordHash: String(row.password_hash) } satisfies Admin)
+        : null;
     },
 
     async createAdmin(email, passwordHash) {

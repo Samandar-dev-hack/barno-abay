@@ -6,7 +6,17 @@ import { runStoreContract } from "./contract";
 const url = process.env.TEST_SUPABASE_URL;
 const key = process.env.TEST_SUPABASE_SERVICE_ROLE_KEY;
 
-const TABLES = ["order_items", "orders", "stock", "product_images", "product_colors", "products", "categories", "regions", "admins"];
+const TABLES = [
+  "order_items",
+  "orders",
+  "stock",
+  "product_images",
+  "product_colors",
+  "products",
+  "categories",
+  "regions",
+  "admins",
+];
 
 async function wipe() {
   const db = createClient(url!, key!, { auth: { persistSession: false } });

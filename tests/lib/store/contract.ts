@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { OrderDraft, ProductInput } from "@/lib/domain/types";
-import type { ShopStore } from "@/lib/store/types";
+import { OrderKeyTakenError, type ShopStore } from "@/lib/store/types";
 
 export function productInput(over: Partial<ProductInput> = {}): ProductInput {
   return {
@@ -123,13 +123,29 @@ export function runStoreContract(name: string, makeStore: () => Promise<ShopStor
       expect(await s.countOrdersByPhoneSince("+998901234567", new Date(Date.now() + 60000).toISOString())).toBe(0);
     });
 
+    it("createOrder refuses a used orderKey", async () => {
+      const s = await makeStore();
+      await s.createOrder(orderDraft({ orderKey: "same" }));
+      await expect(s.createOrder(orderDraft({ orderKey: "same" }))).rejects.toBeInstanceOf(OrderKeyTakenError);
+      expect(await s.listOrders()).toHaveLength(1);
+    });
+
     it("deleteProduct keeps order snapshots", async () => {
       const s = await makeStore();
       const p = await s.saveProduct(productInput());
       const o = await s.createOrder(
         orderDraft({
           items: [
-            { productId: p.id, colorId: p.colors[0].id, name: p.name, colorName: "Qora", size: "M", price: 450000, qty: 1, thumbUrl: "/qt.webp" },
+            {
+              productId: p.id,
+              colorId: p.colors[0].id,
+              name: p.name,
+              colorName: "Qora",
+              size: "M",
+              price: 450000,
+              qty: 1,
+              thumbUrl: "/qt.webp",
+            },
           ],
         }),
       );

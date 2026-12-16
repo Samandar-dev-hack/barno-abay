@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Admin, Category, Order, Product, Region } from "@/lib/domain/types";
 
 import { buildProduct, extensionFor, sortProducts, uniqueSlug } from "./shared";
-import type { ShopStore } from "./types";
+import { OrderKeyTakenError, type ShopStore } from "./types";
 
 type Db = {
   categories: Category[];
@@ -145,6 +145,7 @@ export function createJsonStore(filePath: string, uploadDir: string, uploadUrlPr
 
     createOrder(draft) {
       return mutate((db) => {
+        if (db.orders.some((o) => o.orderKey === draft.orderKey)) throw new OrderKeyTakenError(draft.orderKey);
         const order: Order = {
           ...draft,
           id: randomUUID(),
@@ -210,4 +211,3 @@ export function createJsonStore(filePath: string, uploadDir: string, uploadUrlPr
     },
   };
 }
-

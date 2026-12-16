@@ -64,7 +64,8 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     colors: ["Qora", "Bej"],
     sizes: LETTER,
     onRail: true,
-    description: "Dubaydan keltirilgan yengil krep mato. Erkin bichim, keng yenglar, ichki tugmalar. Har kuni va bayramda kiysa bo'ladi.",
+    description:
+      "Dubaydan keltirilgan yengil krep mato. Erkin bichim, keng yenglar, ichki tugmalar. Har kuni va bayramda kiysa bo'ladi.",
     soldOut: [[0, "S"]],
   },
   {
@@ -151,7 +152,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     sizes: LETTER,
     onRail: true,
     description: "Har kunlik oddiy va qulay abaya.",
-    soldOut: [[1, "S"], [1, "M"], [1, "L"], [1, "XL"]],
+    soldOut: [
+      [1, "S"],
+      [1, "M"],
+      [1, "L"],
+      [1, "XL"],
+    ],
   },
   {
     name: "Shokolad belbog'li abaya",

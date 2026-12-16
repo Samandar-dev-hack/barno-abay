@@ -26,3 +26,10 @@ export interface ShopStore {
   getAdminByEmail(email: string): Promise<Admin | null>;
   createAdmin(email: string, passwordHash: string): Promise<Admin>;
 }
+
+export class OrderKeyTakenError extends Error {
+  constructor(public orderKey: string) {
+    super(`orderKey already used: ${orderKey}`);
+    this.name = "OrderKeyTakenError";
+  }
+}

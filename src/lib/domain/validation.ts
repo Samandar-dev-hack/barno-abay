@@ -10,16 +10,14 @@ export const cartLineSchema = z.object({
 
 export const checkoutSchema = z.object({
   customerName: z.string().trim().min(2, "Ismingizni yozing").max(60, "Ism juda uzun"),
-  phone: z
-    .string()
-    .transform((v, ctx) => {
-      const p = normalizePhone(v);
-      if (!p) {
-        ctx.addIssue({ code: "custom", message: "Telefon raqami noto'g'ri" });
-        return z.NEVER;
-      }
-      return p;
-    }),
+  phone: z.string().transform((v, ctx) => {
+    const p = normalizePhone(v);
+    if (!p) {
+      ctx.addIssue({ code: "custom", message: "Telefon raqami noto'g'ri" });
+      return z.NEVER;
+    }
+    return p;
+  }),
   regionId: z.string().min(1, "Viloyatni tanlang"),
   address: z.string().trim().min(5, "Manzilni to'liqroq yozing").max(200, "Manzil juda uzun"),
   note: z.string().trim().max(500, "Izoh juda uzun").default(""),

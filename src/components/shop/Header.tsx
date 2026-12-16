@@ -30,7 +30,15 @@ export function Header({ cartCount = 0 }: { cartCount?: number }) {
             className="relative flex h-11 items-center gap-2 rounded-full px-3 text-sm hover:bg-line/50"
             aria-label={`Savat, ${cartCount} ta mahsulot`}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
               <path d="M6 7h12l-1 13H7L6 7Z" />
               <path d="M9 7a3 3 0 0 1 6 0" />
             </svg>
@@ -49,7 +57,15 @@ export function Header({ cartCount = 0 }: { cartCount?: number }) {
             aria-label={open ? "Menyuni yopish" : "Menyuni ochish"}
             onClick={() => setOpen((v) => !v)}
           >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
               {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
             </svg>
           </button>
@@ -58,7 +74,12 @@ export function Header({ cartCount = 0 }: { cartCount?: number }) {
       {open && (
         <nav id="mobile-menu" aria-label="Mobil menyu" className="border-t border-line bg-bg px-4 pb-4 sm:hidden">
           {links.map((l) => (
-            <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="block border-b border-line/60 py-4 font-serif text-2xl">
+            <Link
+              key={l.href}
+              href={l.href}
+              onClick={() => setOpen(false)}
+              className="block border-b border-line/60 py-4 font-serif text-2xl"
+            >
               {l.label}
             </Link>
           ))}

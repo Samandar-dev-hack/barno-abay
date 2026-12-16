@@ -16,7 +16,12 @@ export function sortProducts(list: Product[]): Product[] {
 }
 
 export function extensionFor(name: string, type: string): string {
-  const fromType: Record<string, string> = { "image/webp": "webp", "image/png": "png", "image/jpeg": "jpg", "image/svg+xml": "svg" };
+  const fromType: Record<string, string> = {
+    "image/webp": "webp",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/svg+xml": "svg",
+  };
   if (fromType[type]) return fromType[type];
   const m = /\.([a-z0-9]{2,5})$/i.exec(name);
   return m ? m[1].toLowerCase() : "bin";
