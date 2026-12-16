@@ -64,8 +64,18 @@ Akkauntlarni Barno yoki Samandar ochadi. Taxminan 30–40 daqiqa ish.
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase `service_role` kalit |
 | `TELEGRAM_BOT_TOKEN` | BotFather bergan token |
 | `TELEGRAM_CHAT_ID` | Barnoning chat id raqami |
+| `GEMINI_API_KEY` | AI studiya rasmi uchun kalit (pastda, 3a) |
 
 3. **Deploy**. Keyin domenni **Settings → Domains** dan ulang.
+
+### 3a. AI studiya rasmi (Gemini)
+
+Telefonda olingan qiyshiq yoki xonada tushgan rasmni AI ilgichdagi toza rasmga aylantiradi.
+
+1. https://aistudio.google.com da Google akkaunt bilan kiring → **Get API key** → **Create API key**.
+2. Billing (to'lov kartasi) ulang: rasm yaratishda bepul limit yo'q, bitta rasm taxminan 0,05 $.
+3. Kalitni Vercel'da `GEMINI_API_KEY` ga, kompyuterda sinash uchun `.env.local` ga yozing. Kalit maxfiy, faqat serverda.
+4. Boshqa model kerak bo'lsa `GEMINI_IMAGE_MODEL` (standart: `gemini-nano-banana-3`).
 
 ### 4. Barno uchun admin akkaunt
 
@@ -94,6 +104,9 @@ almashtirib qayta deploy qiling.
 3. Nomi, narxi (skidka bo'lsa eski narxi ham) va turkumini yozing.
 4. **+ Rang qo'shish** → rangni tanlang → **Rasm qo'shish** bilan shu rangdagi rasmlarni yuklang (birinchisi asosiy rasm).
    Har rang uchun takrorlang.
+   Rasm xunuk chiqsa, rasm ustidagi **✨ AI** → **Model** tanlang (saytdagi chiroyli abayalardan biri) →
+   **Chiroyli qilish**. Asl va AI rasmni solishtiring: naqsh va bezaklar bir xil bo'lsa **Qabul qilish** —
+   AI rasm asosiy bo'ladi, asl rasm undan keyin qoladi.
 5. **Bor / tugadi** jadvalida yo'q razmerlarning belgisini olib tashlang va **Saqlash** ni bosing.
 
 Buyurtma kelganda Telegramga xabar keladi; panelda **Buyurtmalar** bo'limida uni tasdiqlash, yuborildi va yakunlandi

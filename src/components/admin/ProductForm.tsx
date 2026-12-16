@@ -5,6 +5,7 @@ import { fullStockGrid } from "@/lib/domain/stock";
 import type { Category, ImageRef, Product, ProductColor, ProductInput, StockCell } from "@/lib/domain/types";
 import { fieldErrors, productInputSchema } from "@/lib/domain/validation";
 import { ColorEditor } from "./ColorEditor";
+import type { StudioTools } from "./StudioPhotoPanel";
 import { StockGrid } from "./StockGrid";
 
 export type SaveResult = { ok: true; id: string } | { ok: false; fieldErrors: Record<string, string> };
@@ -15,9 +16,12 @@ export type ProductFormProps = {
   onSave: (input: ProductInput, id?: string) => Promise<SaveResult>;
   upload: (file: File) => Promise<ImageRef>;
   onSaved?: (id: string) => void;
-  makeRailImage?: (source: Blob | string) => Promise<string>;
+  makeRailImage?: (source: Blob | string, options?: RailOptions) => Promise<string>;
+  studio?: StudioTools;
   footer?: React.ReactNode;
 };
+
+export type RailOptions = { hanger?: boolean };
 
 const SIZE_PRESETS = [
   ["S", "M", "L", "XL"],
@@ -44,7 +48,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function ProductForm({ product, categories, onSave, upload, onSaved, makeRailImage, footer }: ProductFormProps) {
+export function ProductForm({ product, categories, onSave, upload, onSaved, makeRailImage, studio, footer }: ProductFormProps) {
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
@@ -62,12 +66,12 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, make
   const [rail, setRail] = useState({ busy: false, error: "" });
   const railWanted = useRef(!product?.railImage);
 
-  async function buildRail(source: Blob | string) {
+  async function buildRail(source: Blob | string, options?: RailOptions) {
     if (!makeRailImage) return;
     railWanted.current = false;
     setRail({ busy: true, error: "" });
     try {
-      setRailImage(await makeRailImage(source));
+      setRailImage(await makeRailImage(source, options));
       setRail({ busy: false, error: "" });
     } catch (e) {
       setRail({ busy: false, error: e instanceof Error ? e.message : "Rels rasmini yaratib bo'lmadi" });
@@ -260,6 +264,12 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, make
               onAddImage={(ref, file) => {
                 setColors((list) => list.map((x) => (x.id === c.id ? { ...x, images: [...x.images, ref] } : x)));
                 if (i === 0 && railWanted.current) void buildRail(file);
+              }}
+              studio={studio}
+              onStudioImage={(ref, file) => {
+                setColors((list) => list.map((x) => (x.id === c.id ? { ...x, images: [ref, ...x.images] } : x)));
+                setStatus("idle");
+                if (i === 0) void buildRail(file, { hanger: false });
               }}
             />
           ))}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { ImageRef, ProductColor } from "@/lib/domain/types";
 import { SEED_PALETTE } from "@/lib/store/seed";
+import { StudioPhotoPanel, type StudioTools } from "./StudioPhotoPanel";
 
 type Upload = { key: string; name: string; error: string | null };
 
@@ -12,6 +13,8 @@ type Props = {
   onRemove: () => void;
   onAddImage: (ref: ImageRef, file: File) => void;
   upload: (file: File) => Promise<ImageRef>;
+  studio?: StudioTools;
+  onStudioImage?: (ref: ImageRef, file: File) => void;
 };
 
 function move<T>(list: T[], from: number, to: number): T[] {
@@ -22,8 +25,9 @@ function move<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-export function ColorEditor({ color, onChange, onRemove, onAddImage, upload }: Props) {
+export function ColorEditor({ color, onChange, onRemove, onAddImage, upload, studio, onStudioImage }: Props) {
   const [uploads, setUploads] = useState<Upload[]>([]);
+  const [studioSource, setStudioSource] = useState<ImageRef | null>(null);
   const label = color.name || "Yangi";
 
   async function addFiles(files: FileList | null) {
@@ -98,6 +102,16 @@ export function ColorEditor({ color, onChange, onRemove, onAddImage, upload }: P
             {i === 0 && (
               <span className="absolute top-1.5 left-1.5 rounded-full bg-ink px-2 py-0.5 text-[10px] text-bg">Asosiy</span>
             )}
+            {studio && (
+              <button
+                type="button"
+                aria-label={`${i + 1}-rasmni AI bilan chiroyli qilish`}
+                onClick={() => setStudioSource(img)}
+                className="absolute top-1.5 right-1.5 h-8 rounded-full bg-surface/95 px-2.5 text-[11px] font-semibold shadow"
+              >
+                ✨ AI
+              </button>
+            )}
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-surface/90 text-sm">
               <button
                 type="button"
@@ -143,6 +157,20 @@ export function ColorEditor({ color, onChange, onRemove, onAddImage, upload }: P
           />
         </label>
       </div>
+      {studio && studioSource && (
+        <StudioPhotoPanel
+          key={studioSource.url}
+          models={studio.models}
+          make={studio.make}
+          source={studioSource}
+          upload={upload}
+          onClose={() => setStudioSource(null)}
+          onAccept={(ref, file) => {
+            setStudioSource(null);
+            onStudioImage?.(ref, file);
+          }}
+        />
+      )}
       {uploads.length > 0 && (
         <ul className="mt-3 space-y-1 text-xs" aria-live="polite">
           {uploads.map((u) => (

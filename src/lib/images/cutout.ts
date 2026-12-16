@@ -64,7 +64,7 @@ function drawHanger(ctx: CanvasRenderingContext2D, l: ReturnType<typeof hangerLa
   ctx.stroke();
 }
 
-export async function makeHangerCutout(source: Blob): Promise<Blob> {
+export async function makeHangerCutout(source: Blob, { hanger = true }: { hanger?: boolean } = {}): Promise<Blob> {
   let bitmap: ImageBitmap;
   try {
     bitmap = await createImageBitmap(source);
@@ -116,16 +116,21 @@ export async function makeHangerCutout(source: Blob): Promise<Blob> {
   const ch = box.y1 - box.y0 + 1;
   const cropAlpha = new Uint8ClampedArray(cw * ch);
   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) cropAlpha[y * cw + x] = alpha[(y + box.y0) * w + x + box.x0];
-  const span = shoulderSpan(cropAlpha, cw, ch);
-  const layout = hangerLayout({ width: cw, height: ch, left: span.left, right: span.right });
+  let out: ReturnType<typeof canvas>;
+  if (hanger) {
+    const span = shoulderSpan(cropAlpha, cw, ch);
+    const layout = hangerLayout({ width: cw, height: ch, left: span.left, right: span.right });
+    out = canvas(layout.canvasWidth, layout.canvasHeight);
+    drawHanger(out.ctx, layout, "bar");
+    out.ctx.drawImage(photo.c, box.x0, box.y0, cw, ch, 0, layout.padTop, cw, ch);
+    drawHanger(out.ctx, layout, "hook");
+  } else {
+    out = canvas(cw, ch);
+    out.ctx.drawImage(photo.c, box.x0, box.y0, cw, ch, 0, 0, cw, ch);
+  }
 
-  const out = canvas(layout.canvasWidth, layout.canvasHeight);
-  drawHanger(out.ctx, layout, "bar");
-  out.ctx.drawImage(photo.c, box.x0, box.y0, cw, ch, 0, layout.padTop, cw, ch);
-  drawHanger(out.ctx, layout, "hook");
-
-  const fit = Math.min(1, OUT_MAX_HEIGHT / layout.canvasHeight);
-  const final = fit < 1 ? canvas(Math.round(layout.canvasWidth * fit), Math.round(layout.canvasHeight * fit)) : out;
+  const fit = Math.min(1, OUT_MAX_HEIGHT / out.c.height);
+  const final = fit < 1 ? canvas(Math.round(out.c.width * fit), Math.round(out.c.height * fit)) : out;
   if (fit < 1) final.ctx.drawImage(out.c, 0, 0, final.c.width, final.c.height);
 
   const webp = await toBlob(final.c, "image/webp", 0.88);
