@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --ink: #1a1714;
+  --muted: #6b625a;
+  --line: #e7e0d5;
+  --gold: #b08d57;
+  --gold-deep: #8a6a3a;
+  --danger: #a3302a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-gold: var(--gold);
+  --color-gold-deep: var(--gold-deep);
+  --color-danger: var(--danger);
+  --font-serif: var(--font-cormorant);
+  --font-sans: var(--font-manrope);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-deep);
+  outline-offset: 3px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes sway {
+  0% {
+    transform: rotate(0deg) translateY(0);
+  }
+  20% {
+    transform: rotate(-3deg) translateY(-4px);
+  }
+  45% {
+    transform: rotate(3deg) translateY(-4px);
+  }
+  70% {
+    transform: rotate(-1.5deg) translateY(-4px);
+  }
+  100% {
+    transform: rotate(0deg) translateY(-4px);
+  }
+}
+
+.hang {
+  transform-origin: top center;
+  transition: transform 0.4s ease;
+}
+
+.hang-item:hover .hang,
+.hang-item:focus-visible .hang {
+  animation: sway 1.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hang-item:hover .hang,
+  .hang-item:focus-visible .hang {
+    animation: none;
+  }
+}
