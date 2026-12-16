@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "next typegen && tsc --noEmit",
     "seed": "tsx scripts/seed.ts",
-    "admin:create": "tsx scripts/create-admin.ts",
+    "admin:create": "tsx --env-file-if-exists=.env.local scripts/create-admin.ts",
     "format": "prettier --write src tests scripts"
   },
   "dependencies": {
