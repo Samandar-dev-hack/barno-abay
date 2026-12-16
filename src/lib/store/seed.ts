@@ -189,7 +189,7 @@ function mix(hex: string, target: number, amount: number): string {
 export function abayaSvg(hex: string): string {
   const light = mix(hex, 255, 0.18);
   const dark = mix(hex, 0, 0.28);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 100 560 900">
 <defs>
 <linearGradient id="g" x1="0" x2="1" y1="0" y2="0">
 <stop offset="0" stop-color="${dark}"/><stop offset="0.35" stop-color="${hex}"/><stop offset="0.55" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/>
@@ -198,8 +198,6 @@ export function abayaSvg(hex: string): string {
 <stop offset="0" stop-color="${hex}"/><stop offset="1" stop-color="${dark}"/>
 </linearGradient>
 </defs>
-<path d="M300 24c-14 0-24 10-24 22" fill="none" stroke="#9a9086" stroke-width="6" stroke-linecap="round"/>
-<path d="M276 46c0 14 24 16 24 32" fill="none" stroke="#9a9086" stroke-width="6" stroke-linecap="round"/>
 <path d="M168 150 Q118 160 104 214 L40 520 Q34 552 66 556 L112 560 L150 330 Z" fill="url(#s)"/>
 <path d="M432 150 Q482 160 496 214 L560 520 Q566 552 534 556 L488 560 L450 330 Z" fill="url(#s)"/>
 <path d="M246 112 Q300 140 354 112 L432 150 Q456 160 462 214 L520 960 Q300 992 80 960 L138 214 Q144 160 168 150 Z" fill="url(#g)"/>
@@ -207,6 +205,5 @@ export function abayaSvg(hex: string): string {
 <path d="M300 150 L300 968" stroke="${dark}" stroke-opacity="0.35" stroke-width="3"/>
 <path d="M210 260 Q196 600 170 950" fill="none" stroke="${dark}" stroke-opacity="0.25" stroke-width="4"/>
 <path d="M390 260 Q404 600 430 950" fill="none" stroke="${dark}" stroke-opacity="0.25" stroke-width="4"/>
-<path d="M226 92 L300 78 L374 92" fill="none" stroke="#9a9086" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 }
