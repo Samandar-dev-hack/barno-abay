@@ -9,6 +9,10 @@ import { getStore } from "@/lib/store";
 
 export const revalidate = 60;
 
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: PageProps<"/abaya/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = await getStore().getProductBySlug(slug);
