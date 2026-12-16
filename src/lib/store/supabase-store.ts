@@ -6,8 +6,9 @@ import { OrderKeyTakenError, type ShopStore } from "./types";
 
 type Row = Record<string, unknown>;
 
-const PRODUCT_SELECT = "*, product_colors(*, product_images(*)), stock(*)";
-const ORDER_SELECT = "*, order_items(*)";
+export const PRODUCT_SELECT =
+  "*, product_colors!product_colors_product_id_fkey(*, product_images!product_images_color_id_fkey(*)), stock!stock_product_id_fkey(*)";
+export const ORDER_SELECT = "*, order_items!order_items_order_id_fkey(*)";
 
 function check<T>(res: { data: T; error: PostgrestError | null }): T {
   if (res.error) throw new Error(`Supabase: ${res.error.message}`);
@@ -192,12 +193,6 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): ShopSt
         }),
       );
       const colorIds = p.colors.map((c) => c.id);
-      check(await db.from("stock").delete().eq("product_id", p.id));
-      check(await db.from("product_images").delete().eq("product_id", p.id));
-      if (existing) {
-        const gone = existing.colors.map((c) => c.id).filter((cid) => !colorIds.includes(cid));
-        if (gone.length) check(await db.from("product_colors").delete().in("id", gone));
-      }
       if (p.colors.length) {
         check(
           await db
@@ -205,16 +200,27 @@ export function createSupabaseStore(url: string, serviceRoleKey: string): ShopSt
             .upsert(p.colors.map((c, i) => ({ id: c.id, product_id: p.id, name: c.name, hex: c.hex, sort: i }))),
         );
       }
+      if (p.stock.length) {
+        check(
+          await db.from("stock").upsert(
+            p.stock.map((s) => ({ product_id: p.id, color_id: s.colorId, size: s.size, in_stock: s.inStock })),
+            { onConflict: "product_id,color_id,size" },
+          ),
+        );
+      }
+      const sizeList = `(${p.sizes.map((s) => `"${s.replace(/"/g, "")}"`).join(",")})`;
+      check(await db.from("stock").delete().eq("product_id", p.id).not("size", "in", sizeList));
+      const oldImageIds = ((check(await db.from("product_images").select("id").eq("product_id", p.id)) as Row[]) ?? []).map((r) =>
+        String(r.id),
+      );
       const images = p.colors.flatMap((c) =>
         c.images.map((img, i) => ({ product_id: p.id, color_id: c.id, url: img.url, thumb_url: img.thumbUrl, sort: i })),
       );
       if (images.length) check(await db.from("product_images").insert(images));
-      if (p.stock.length) {
-        check(
-          await db
-            .from("stock")
-            .insert(p.stock.map((s) => ({ product_id: p.id, color_id: s.colorId, size: s.size, in_stock: s.inStock }))),
-        );
+      if (oldImageIds.length) check(await db.from("product_images").delete().in("id", oldImageIds));
+      if (existing) {
+        const gone = existing.colors.map((c) => c.id).filter((cid) => !colorIds.includes(cid));
+        if (gone.length) check(await db.from("product_colors").delete().in("id", gone));
       }
       return (await getProductRow("id", p.id))!;
     },

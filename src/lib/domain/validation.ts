@@ -6,6 +6,7 @@ export const cartLineSchema = z.object({
   colorId: z.string().min(1),
   size: z.string().min(1),
   qty: z.number().int().min(1).max(10),
+  seenPrice: z.number().int().nonnegative().optional(),
 });
 
 export const checkoutSchema = z.object({

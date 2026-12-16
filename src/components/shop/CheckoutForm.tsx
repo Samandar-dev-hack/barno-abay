@@ -33,15 +33,19 @@ export function CheckoutForm({ lines, products, regions, action, onSetQty, onRem
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [problems, setProblems] = useState<LineProblem[]>([]);
   const [alert, setAlert] = useState("");
+  const [changedLines, setChangedLines] = useState<string[]>([]);
+  const [newPrices, setNewPrices] = useState<Record<string, number>>({});
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const region = regions.find((r) => r.id === regionId);
 
+  const lineKey = (l: CartLine) => `${l.productId}|${l.colorId}|${l.size}`;
   const view = lines.map((l, index) => {
     const p = byId.get(l.productId);
     const color = p?.colors.find((c) => c.id === l.colorId);
-    return { l, index, p, color, problem: problems.find((x) => x.index === index) };
+    const price = newPrices[lineKey(l)] ?? p?.price ?? 0;
+    return { l, index, p, color, price, problem: problems.find((x) => x.index === index) };
   });
-  const subtotal = view.reduce((s, v) => s + (v.p ? v.p.price * v.l.qty : 0), 0);
+  const subtotal = view.reduce((s, v) => s + (v.p ? v.price * v.l.qty : 0), 0);
   const total = subtotal + (region?.deliveryFee ?? 0);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -53,22 +57,33 @@ export function CheckoutForm({ lines, products, regions, action, onSetQty, onRem
     try {
       const r = await action({
         customerName: String(f.get("customerName") ?? ""),
-        phone: `+998 ${String(f.get("phone") ?? "")}`,
+        phone: String(f.get("phone") ?? ""),
         regionId,
         address: String(f.get("address") ?? ""),
         note: String(f.get("note") ?? ""),
         website: String(f.get("website") ?? ""),
         orderKey: orderKey.current,
-        lines,
+        lines: view.map((v) => ({ ...v.l, seenPrice: v.price })),
       });
       if (r.ok) {
         onSuccess(r.order);
         return;
       }
       setErrors(r.error === "invalid" ? r.fieldErrors : {});
-      setProblems(r.error === "unavailable" ? r.problems : []);
+      setProblems(r.error === "unavailable" ? r.problems.filter((x) => x.reason !== "price_changed") : []);
+      if (r.error === "unavailable") {
+        const changed = r.problems.filter((x) => x.reason === "price_changed" && x.price !== undefined);
+        if (changed.length)
+          setNewPrices((m) => ({ ...m, ...Object.fromEntries(changed.map((x) => [lineKey(lines[x.index]), x.price!])) }));
+        setChangedLines(changed.map((x) => lineKey(lines[x.index])));
+      }
       if (r.error === "too_many") setAlert("Siz yaqinda buyurtma bergansiz. Barno tez orada qo'ng'iroq qiladi.");
-      if (r.error === "unavailable") setAlert("Savatdagi ba'zi abayalar tugab qoldi. Ularni olib tashlab, qayta yuboring.");
+      if (r.error === "unavailable")
+        setAlert(
+          r.problems.every((x) => x.reason === "price_changed")
+            ? "Ba'zi narxlar o'zgardi. Yangi summani ko'rib, qayta yuboring."
+            : "Savatdagi ba'zi abayalar tugab qoldi. Ularni olib tashlab, qayta yuboring.",
+        );
       if (r.error === "invalid" && Object.keys(r.fieldErrors).length === 0) setAlert("Buyurtmani yuborib bo'lmadi.");
     } catch {
       setAlert("Internet bilan muammo bo'ldi. Qaytadan urinib ko'ring.");
@@ -91,7 +106,7 @@ export function CheckoutForm({ lines, products, regions, action, onSetQty, onRem
           Savatdagilar
         </h2>
         <ul className="divide-y divide-line border-y border-line">
-          {view.map(({ l, index, p, color, problem }) => (
+          {view.map(({ l, index, p, color, price, problem }) => (
             <li key={`${l.productId}-${l.colorId}-${l.size}`} className="flex gap-4 py-5">
               <div className="h-28 w-22 shrink-0 overflow-hidden rounded-2xl bg-surface">
                 {color?.images[0] && (
@@ -111,6 +126,9 @@ export function CheckoutForm({ lines, products, regions, action, onSetQty, onRem
                   {color?.name ?? "—"} · {l.size}
                 </span>
                 {problem && <span className="text-sm font-semibold text-danger">{PROBLEM_TEXT[problem.reason]}</span>}
+                {changedLines.includes(lineKey(l)) && (
+                  <span className="text-sm font-semibold text-gold-deep">Narxi o&apos;zgardi: {formatSom(price)}</span>
+                )}
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
                   <div className="flex h-10 items-center rounded-full border border-line text-sm">
                     <button
@@ -132,7 +150,7 @@ export function CheckoutForm({ lines, products, regions, action, onSetQty, onRem
                       +
                     </button>
                   </div>
-                  {p && <span className="font-semibold whitespace-nowrap">{formatSom(p.price * l.qty)}</span>}
+                  {p && <span className="font-semibold whitespace-nowrap">{formatSom(price * l.qty)}</span>}
                 </div>
                 <button
                   type="button"
@@ -175,23 +193,18 @@ export function CheckoutForm({ lines, products, regions, action, onSetQty, onRem
         </label>
         <div className="text-sm">
           <label htmlFor="phone">Telefon</label>
-          <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-4 mt-[3px] -translate-y-1/2 text-base text-muted">
-              +998
-            </span>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              inputMode="tel"
-              autoComplete="tel-national"
-              placeholder="90 123 45 67"
-              required
-              className={`${inputClass} pl-16`}
-              aria-invalid={!!errors.phone}
-              aria-describedby={errors.phone ? "phone-error" : undefined}
-            />
-          </div>
+          <input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+998 90 123 45 67"
+            required
+            className={inputClass}
+            aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? "phone-error" : undefined}
+          />
           {err("phone")}
         </div>
         <label className="block text-sm">

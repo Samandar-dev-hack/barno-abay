@@ -10,7 +10,7 @@ import { ProductForm } from "./ProductForm";
 async function upload(file: File): Promise<ImageRef> {
   const full = await resizeImage(file, 1600);
   const thumb = await resizeImage(file, 600);
-  const ext = full.type === "image/webp" ? "webp" : "png";
+  const ext = full.type === "image/webp" ? "webp" : full.type === "image/jpeg" ? "jpg" : "png";
   const fd = new FormData();
   fd.set("full", full, `full.${ext}`);
   fd.set("thumb", thumb, `thumb.${ext}`);

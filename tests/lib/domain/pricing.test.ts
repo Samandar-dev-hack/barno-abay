@@ -49,6 +49,13 @@ describe("computeOrder", () => {
     expect(r.ok && r.total).toBe(450000);
   });
 
+  it("refuses a line whose price changed since the customer saw it", () => {
+    const r = computeOrder([{ productId: "p1", colorId: "c1", size: "M", qty: 1, seenPrice: 420000 }], products, region);
+    expect(r).toEqual({ ok: false, problems: [{ index: 0, reason: "price_changed", price: 450000 }] });
+    const ok = computeOrder([{ productId: "p1", colorId: "c1", size: "M", qty: 1, seenPrice: 450000 }], products, region);
+    expect(ok.ok).toBe(true);
+  });
+
   it("rejects stale cart lines", () => {
     const hidden = makeProduct({ id: "p3", isVisible: false });
     const map = new Map(products).set("p3", hidden);

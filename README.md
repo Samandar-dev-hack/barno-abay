@@ -72,7 +72,9 @@ Kompyuterda `.env.local` faylga yuqoridagi Supabase qiymatlarini yozib:
 pnpm admin:create barno@pochta.uz "uzun-va-murakkab-parol"
 ```
 
-Shu buyruq bilan yordamchi uchun ham alohida akkaunt qo'shish mumkin.
+Shu buyruq bilan yordamchi uchun ham alohida akkaunt qo'shish mumkin. Kirish 30 kun saqlanadi; hamma
+qurilmalardan chiqarib yuborish kerak bo'lsa (masalan, telefon yo'qolsa), Vercel'da `SESSION_SECRET` ni yangisiga
+almashtirib qayta deploy qiling.
 
 ### 5. Ishga tushirishdan oldin
 

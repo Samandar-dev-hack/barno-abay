@@ -46,7 +46,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Bekor qilindi",
 };
 
-export type CartLine = { productId: string; colorId: string; size: string; qty: number };
+export type CartLine = { productId: string; colorId: string; size: string; qty: number; seenPrice?: number };
 
 export type OrderItem = {
   productId: string | null;

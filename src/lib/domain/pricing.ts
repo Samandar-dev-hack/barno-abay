@@ -1,9 +1,9 @@
 import { isInStock } from "./stock";
 import type { CartLine, OrderItem, Product, Region } from "./types";
 
-export type LineProblemReason = "not_found" | "hidden" | "bad_option" | "out_of_stock";
+export type LineProblemReason = "not_found" | "hidden" | "bad_option" | "out_of_stock" | "price_changed";
 
-export type LineProblem = { index: number; reason: LineProblemReason };
+export type LineProblem = { index: number; reason: LineProblemReason; price?: number };
 
 export type ComputedOrder =
   | { ok: true; items: OrderItem[]; itemsTotal: number; deliveryFee: number; total: number }
@@ -19,6 +19,8 @@ export function computeOrder(lines: CartLine[], products: Map<string, Product>, 
     const color = p.colors.find((c) => c.id === line.colorId);
     if (!color || !p.sizes.includes(line.size)) return problems.push({ index, reason: "bad_option" });
     if (!isInStock(p, color.id, line.size)) return problems.push({ index, reason: "out_of_stock" });
+    if (line.seenPrice !== undefined && line.seenPrice !== p.price)
+      return problems.push({ index, reason: "price_changed", price: p.price });
     items.push({
       productId: p.id,
       colorId: color.id,
@@ -40,4 +42,5 @@ export const PROBLEM_TEXT: Record<LineProblemReason, string> = {
   hidden: "Bu abaya endi sotuvda yo'q",
   bad_option: "Bu rang yoki razmer endi yo'q",
   out_of_stock: "Bu razmer tugadi",
+  price_changed: "Narxi o'zgardi",
 };

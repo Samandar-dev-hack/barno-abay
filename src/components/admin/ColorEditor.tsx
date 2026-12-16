@@ -10,6 +10,7 @@ type Props = {
   color: ProductColor;
   onChange: (c: ProductColor) => void;
   onRemove: () => void;
+  onAddImage: (ref: ImageRef) => void;
   upload: (file: File) => Promise<ImageRef>;
 };
 
@@ -21,7 +22,7 @@ function move<T>(list: T[], from: number, to: number): T[] {
   return next;
 }
 
-export function ColorEditor({ color, onChange, onRemove, upload }: Props) {
+export function ColorEditor({ color, onChange, onRemove, onAddImage, upload }: Props) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const label = color.name || "Yangi";
 
@@ -30,13 +31,10 @@ export function ColorEditor({ color, onChange, onRemove, upload }: Props) {
     const list = Array.from(files);
     const started = list.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, error: null }));
     setUploads((u) => [...u, ...started]);
-    let images = color.images;
     for (const [i, file] of list.entries()) {
       const key = started[i].key;
       try {
-        const ref = await upload(file);
-        images = [...images, ref];
-        onChange({ ...color, images });
+        onAddImage(await upload(file));
         setUploads((u) => u.filter((x) => x.key !== key));
       } catch (e) {
         const message = e instanceof Error ? e.message : "Yuklab bo'lmadi";

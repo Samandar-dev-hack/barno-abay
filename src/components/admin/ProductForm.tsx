@@ -241,6 +241,9 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, foot
               upload={upload}
               onChange={(next) => setColors((list) => list.map((x) => (x.id === next.id ? next : x)))}
               onRemove={() => setColors((list) => list.filter((_, n) => n !== i))}
+              onAddImage={(ref) =>
+                setColors((list) => list.map((x) => (x.id === c.id ? { ...x, images: [...x.images, ref] } : x)))
+              }
             />
           ))}
         </div>

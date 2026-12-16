@@ -38,6 +38,20 @@ describe("resizeImage", () => {
     expect(blob.type).toBe("image/webp");
   });
 
+  it("falls back to JPEG when the browser cannot encode WebP", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage: vi.fn() } as never);
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (cb, type) {
+      cb(new Blob(["x"], { type: type === "image/jpeg" ? "image/jpeg" : "image/png" }));
+    });
+    vi.stubGlobal(
+      "createImageBitmap",
+      vi.fn(async () => ({ width: 1000, height: 1000, close: () => {} })),
+    );
+    const blob = await resizeImage(new File(["x"], "a.jpg", { type: "image/jpeg" }), 1600);
+    expect(blob.type).toBe("image/jpeg");
+    expect(toBlob.mock.calls.map((c) => c[1])).toEqual(["image/webp", "image/jpeg"]);
+  });
+
   it("resizeImage rejects undecodable file", async () => {
     mockCanvas();
     vi.stubGlobal(

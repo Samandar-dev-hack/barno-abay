@@ -28,7 +28,9 @@ export async function resizeImage(file: File, maxSide: number, quality = 0.85): 
   if (!ctx) throw new ImageDecodeError();
   ctx.drawImage(bitmap, 0, 0, width, height);
   bitmap.close?.();
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+  const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+  let blob = await encode("image/webp");
+  if (!blob || blob.type !== "image/webp") blob = await encode("image/jpeg");
   if (!blob) throw new ImageDecodeError();
   return blob;
 }

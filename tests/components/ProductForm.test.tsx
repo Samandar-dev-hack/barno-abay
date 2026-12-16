@@ -40,6 +40,22 @@ describe("ProductForm", () => {
     expect(props.onSave).not.toHaveBeenCalled();
   });
 
+  it("a slow upload keeps changes made while it runs", async () => {
+    let finish: (ref: { url: string; thumbUrl: string }) => void = () => {};
+    const upload = vi.fn(() => new Promise<{ url: string; thumbUrl: string }>((r) => (finish = r)));
+    setup({ upload });
+    const fileInput = screen.getAllByLabelText(/Rasm qo.shish/)[0] as HTMLInputElement;
+    await userEvent.upload(fileInput, new File(["x"], "a.jpg", { type: "image/jpeg" }));
+    const nameInput = screen.getAllByLabelText("Rang nomi")[0];
+    await userEvent.clear(nameInput);
+    await userEvent.type(nameInput, "Ko'mir");
+    await userEvent.click(screen.getAllByRole("button", { name: "1-rasmni o'chirish" })[0]);
+    finish({ url: "/new.webp", thumbUrl: "/new-t.webp" });
+    await vi.waitFor(() => expect(screen.getByAltText("Ko'mir, 1-rasm")).toHaveAttribute("src", "/new-t.webp"));
+    expect(screen.getAllByLabelText("Rang nomi")[0]).toHaveValue("Ko'mir");
+    expect(screen.queryByAltText("Ko'mir, 2-rasm")).toBeNull();
+  });
+
   it("saves the edited product with its stock", async () => {
     const props = setup();
     const price = screen.getByLabelText("Narx (so'm)");
