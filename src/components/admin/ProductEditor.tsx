@@ -1,8 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { deleteProductAction, saveProductAction, uploadImageAction } from "@/app/admin/(panel)/mahsulotlar/actions";
+import {
+  deleteProductAction,
+  saveProductAction,
+  uploadImageAction,
+  uploadRailImageAction,
+} from "@/app/admin/(panel)/mahsulotlar/actions";
 import type { Category, ImageRef, Product } from "@/lib/domain/types";
+import { makeHangerCutout } from "@/lib/images/cutout";
 import { resizeImage } from "@/lib/images/resize";
 import { ConfirmButton } from "./ConfirmButton";
 import { ProductForm } from "./ProductForm";
@@ -17,6 +23,14 @@ async function upload(file: File): Promise<ImageRef> {
   return uploadImageAction(fd);
 }
 
+async function makeRailImage(source: Blob | string): Promise<string> {
+  const blob = typeof source === "string" ? await (await fetch(source)).blob() : source;
+  const cut = await makeHangerCutout(blob);
+  const fd = new FormData();
+  fd.set("file", cut, cut.type === "image/webp" ? "rail.webp" : "rail.png");
+  return uploadRailImageAction(fd);
+}
+
 export function ProductEditor({ product, categories }: { product: Product | null; categories: Category[] }) {
   const router = useRouter();
   return (
@@ -24,6 +38,7 @@ export function ProductEditor({ product, categories }: { product: Product | null
       product={product}
       categories={categories}
       upload={upload}
+      makeRailImage={makeRailImage}
       onSave={saveProductAction}
       onSaved={(id) => {
         if (!product) router.replace(`/admin/mahsulotlar/${id}`);

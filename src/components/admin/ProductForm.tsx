@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { fullStockGrid } from "@/lib/domain/stock";
 import type { Category, ImageRef, Product, ProductColor, ProductInput, StockCell } from "@/lib/domain/types";
 import { fieldErrors, productInputSchema } from "@/lib/domain/validation";
@@ -15,6 +15,7 @@ export type ProductFormProps = {
   onSave: (input: ProductInput, id?: string) => Promise<SaveResult>;
   upload: (file: File) => Promise<ImageRef>;
   onSaved?: (id: string) => void;
+  makeRailImage?: (source: Blob | string) => Promise<string>;
   footer?: React.ReactNode;
 };
 
@@ -43,7 +44,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export function ProductForm({ product, categories, onSave, upload, onSaved, footer }: ProductFormProps) {
+export function ProductForm({ product, categories, onSave, upload, onSaved, makeRailImage, footer }: ProductFormProps) {
   const [name, setName] = useState(product?.name ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [price, setPrice] = useState(product ? String(product.price) : "");
@@ -57,6 +58,21 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, foot
   const [newSize, setNewSize] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const [railImage, setRailImage] = useState<string | null>(product?.railImage ?? null);
+  const [rail, setRail] = useState({ busy: false, error: "" });
+  const railWanted = useRef(!product?.railImage);
+
+  async function buildRail(source: Blob | string) {
+    if (!makeRailImage) return;
+    railWanted.current = false;
+    setRail({ busy: true, error: "" });
+    try {
+      setRailImage(await makeRailImage(source));
+      setRail({ busy: false, error: "" });
+    } catch (e) {
+      setRail({ busy: false, error: e instanceof Error ? e.message : "Rels rasmini yaratib bo'lmadi" });
+    }
+  }
 
   const grid = fullStockGrid(colors, sizes, stock);
 
@@ -83,7 +99,7 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, foot
       colors,
       stock: grid,
       onRail,
-      railImage: product?.railImage ?? null,
+      railImage,
       isVisible,
       sort: product?.sort ?? 0,
     };
@@ -241,9 +257,10 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, foot
               upload={upload}
               onChange={(next) => setColors((list) => list.map((x) => (x.id === next.id ? next : x)))}
               onRemove={() => setColors((list) => list.filter((_, n) => n !== i))}
-              onAddImage={(ref) =>
-                setColors((list) => list.map((x) => (x.id === c.id ? { ...x, images: [...x.images, ref] } : x)))
-              }
+              onAddImage={(ref, file) => {
+                setColors((list) => list.map((x) => (x.id === c.id ? { ...x, images: [...x.images, ref] } : x)));
+                if (i === 0 && railWanted.current) void buildRail(file);
+              }}
             />
           ))}
         </div>
@@ -260,6 +277,69 @@ export function ProductForm({ product, categories, onSave, upload, onSaved, foot
 
       <Section title="Bor / tugadi">
         <StockGrid colors={colors} sizes={sizes} value={grid} onChange={setStock} />
+      </Section>
+
+      <Section title="Relsdagi ko'rinish">
+        <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="relative flex h-64 w-full shrink-0 justify-center overflow-hidden rounded-2xl bg-white sm:w-44">
+            <span className="absolute inset-x-0 top-[13px] h-[3px] bg-gradient-to-b from-[#e9e9e9] via-[#b8b8b8] to-[#8f8f8f]" />
+            {railImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={railImage} alt="Relsdagi ko'rinish" className="relative mt-1 h-[calc(100%-8px)] w-auto object-contain" />
+            ) : (
+              <p className="relative m-auto px-4 text-center text-xs text-muted">
+                Birinchi rasm yuklanganda AI fonni olib tashlab, abayani ilgichga osib beradi
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 text-sm">
+            {rail.busy && (
+              <p role="status" className="text-muted">
+                AI fonni olib tashlayapti… (birinchi marta 10–20 soniya)
+              </p>
+            )}
+            {rail.error && <p className="text-danger">{rail.error}</p>}
+            <button
+              type="button"
+              disabled={rail.busy || !colors[0]?.images[0] || !makeRailImage}
+              onClick={() => {
+                const first = colors[0]?.images[0];
+                if (first) void buildRail(first.url);
+              }}
+              className="h-11 rounded-full border border-ink px-5 font-semibold disabled:opacity-40"
+            >
+              Asosiy rasmdan yaratish
+            </button>
+            <label
+              className={`flex h-11 cursor-pointer items-center justify-center rounded-full border border-line px-5 ${rail.busy || !makeRailImage ? "pointer-events-none opacity-40" : ""}`}
+            >
+              Boshqa rasmdan yaratish
+              <input
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void buildRail(f);
+                  e.target.value = "";
+                }}
+              />
+            </label>
+            {railImage && (
+              <button
+                type="button"
+                onClick={() => setRailImage(null)}
+                aria-label="Rels rasmini olib tashlash"
+                className="h-11 rounded-full px-5 text-danger underline underline-offset-4"
+              >
+                Olib tashlash
+              </button>
+            )}
+            <p className="text-xs text-muted">
+              Eng yaxshi natija: abaya bir xil rangli devor fonida, butun bo&apos;yi bilan ko&apos;ringan rasm.
+            </p>
+          </div>
+        </div>
       </Section>
 
       <Section title="Ko'rinish">

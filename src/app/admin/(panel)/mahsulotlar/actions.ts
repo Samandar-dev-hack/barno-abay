@@ -31,6 +31,15 @@ export async function uploadImageAction(form: FormData): Promise<ImageRef> {
   return { url, thumbUrl };
 }
 
+export async function uploadRailImageAction(form: FormData): Promise<string> {
+  await requireAdmin();
+  const f = form.get("file");
+  if (!(f instanceof File) || !new Set(["image/webp", "image/png"]).has(f.type) || f.size === 0 || f.size > MAX_BYTES) {
+    throw new Error("Rels rasmi formati yoki hajmi noto'g'ri");
+  }
+  return getStore().uploadImage({ name: f.name, type: f.type, bytes: new Uint8Array(await f.arrayBuffer()) });
+}
+
 export async function saveProductAction(input: ProductInput, id?: string): Promise<SaveResult> {
   await requireAdmin();
   const parsed = productInputSchema.safeParse(input);

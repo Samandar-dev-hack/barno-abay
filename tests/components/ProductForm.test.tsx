@@ -70,4 +70,40 @@ describe("ProductForm", () => {
     expect(input.stock).toContainEqual({ colorId: "c1", size: "S", inStock: false });
     expect(await screen.findByText("Saqlandi")).toBeInTheDocument();
   });
+
+  it("the first photo of the first colour becomes the hanger image automatically", async () => {
+    const makeRailImage = vi.fn(async () => "/rail.webp");
+    const product = makeProduct({ railImage: null, colors: [{ id: "c1", name: "Qora", hex: "#111111", images: [] }] });
+    const props = setup({ product, makeRailImage });
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" });
+    await userEvent.upload(screen.getAllByLabelText(/Rasm qo.shish/)[0] as HTMLInputElement, file);
+    await vi.waitFor(() => expect(screen.getByAltText("Relsdagi ko'rinish")).toHaveAttribute("src", "/rail.webp"));
+    expect(makeRailImage).toHaveBeenCalledWith(file);
+    await userEvent.click(screen.getByRole("button", { name: "Saqlash" }));
+    expect((props.onSave as ReturnType<typeof vi.fn>).mock.calls[0][0].railImage).toBe("/rail.webp");
+  });
+
+  it("makes the hanger image from the main photo on request", async () => {
+    const makeRailImage = vi.fn(async () => "/rail2.webp");
+    setup({ product: makeProduct({ railImage: null }), makeRailImage });
+    await userEvent.click(screen.getByRole("button", { name: "Asosiy rasmdan yaratish" }));
+    expect(makeRailImage).toHaveBeenCalledWith("/q1.webp");
+    expect(await screen.findByAltText("Relsdagi ko'rinish")).toHaveAttribute("src", "/rail2.webp");
+  });
+
+  it("can drop the hanger image", async () => {
+    const props = setup({ product: makeProduct({ railImage: "/r.webp" }) });
+    await userEvent.click(screen.getByRole("button", { name: "Rels rasmini olib tashlash" }));
+    await userEvent.click(screen.getByRole("button", { name: "Saqlash" }));
+    expect((props.onSave as ReturnType<typeof vi.fn>).mock.calls[0][0].railImage).toBeNull();
+  });
+
+  it("shows why the hanger image failed", async () => {
+    const makeRailImage = vi.fn(async () => {
+      throw new Error("Rasmda abaya topilmadi");
+    });
+    setup({ product: makeProduct({ railImage: null }), makeRailImage });
+    await userEvent.click(screen.getByRole("button", { name: "Asosiy rasmdan yaratish" }));
+    expect(await screen.findByText("Rasmda abaya topilmadi")).toBeInTheDocument();
+  });
 });

@@ -10,7 +10,7 @@ type Props = {
   color: ProductColor;
   onChange: (c: ProductColor) => void;
   onRemove: () => void;
-  onAddImage: (ref: ImageRef) => void;
+  onAddImage: (ref: ImageRef, file: File) => void;
   upload: (file: File) => Promise<ImageRef>;
 };
 
@@ -34,7 +34,7 @@ export function ColorEditor({ color, onChange, onRemove, onAddImage, upload }: P
     for (const [i, file] of list.entries()) {
       const key = started[i].key;
       try {
-        onAddImage(await upload(file));
+        onAddImage(await upload(file), file);
         setUploads((u) => u.filter((x) => x.key !== key));
       } catch (e) {
         const message = e instanceof Error ? e.message : "Yuklab bo'lmadi";
