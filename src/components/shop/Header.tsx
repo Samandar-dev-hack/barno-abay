@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useCart } from "./CartProvider";
 
 const links = [
   { href: "/katalog", label: "Katalog" },
@@ -9,8 +10,9 @@ const links = [
   { href: "/#aloqa", label: "Aloqa" },
 ];
 
-export function Header({ cartCount = 0 }: { cartCount?: number }) {
+export function Header() {
   const [open, setOpen] = useState(false);
+  const { count: cartCount } = useCart();
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
