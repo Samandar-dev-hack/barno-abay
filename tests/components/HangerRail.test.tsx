@@ -11,7 +11,7 @@ describe("HangerRail", () => {
     const links = screen.getAllByRole("link", { name: /so'm$/ });
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/abaya/qora-dubay-abaya", "/abaya/kimono"]);
     expect(screen.getByRole("link", { name: "Kimono, 380 000 so'm" })).toBeInTheDocument();
-    expect(screen.getByText("380 000 so'm")).toBeInTheDocument();
+    expect(screen.getByText("380 000")).toBeInTheDocument();
   });
 
   it("uses the rail image when set, else the main thumbnail", () => {

@@ -19,34 +19,33 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative flex min-h-[calc(100svh-4rem)] flex-col justify-between overflow-hidden pt-10 sm:pt-14">
-        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-          <p className="text-xs tracking-[0.3em] text-muted uppercase">Abayalar dunyosi · Dubay</p>
-          <h1 className="mt-3 max-w-3xl font-serif text-[2.6rem] leading-[1.05] sm:text-6xl lg:text-7xl">
-            Har biri o&apos;z <span className="italic text-gold-deep">ilgichida</span> sizni kutmoqda
-          </h1>
+      <section className="relative flex min-h-[calc(100svh-4rem)] flex-col bg-white">
+        <h1 className="sr-only">Abays by Barno — Dubay abayalari</h1>
+        <div className="mx-auto w-full max-w-7xl px-4 pt-8 text-center sm:pt-10">
+          <p className="text-[11px] tracking-[0.35em] text-muted uppercase">Yangi mavsum · Dubay abayalari</p>
+          <p className="mt-2 text-xs text-muted/80">Har bir abaya qo&apos;lda tanlab olingan</p>
         </div>
 
-        <div className="mt-10 sm:mt-14">
-          <HangerRail products={rail.slice(0, 12)} />
+        <div className="flex flex-1 flex-col justify-center py-6">
+          <HangerRail products={rail.slice(0, 14)} />
         </div>
 
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pt-6 pb-10 sm:flex-row sm:items-end sm:justify-between sm:px-6">
-          <p className="flex items-center gap-3 text-sm text-muted">
-            <span className="h-px w-8 bg-muted" aria-hidden="true" />
-            Abayani tanlang · yaqindan ko&apos;rish uchun bosing
+        <div className="mx-auto flex w-full max-w-7xl flex-col-reverse gap-5 px-4 pb-8 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+          <p className="flex items-center gap-3 text-xs text-muted">
+            <span className="h-px w-8 bg-muted/60" aria-hidden="true" />
+            Abaya ustiga olib boring · yaqindan ko&apos;rish uchun bosing
           </p>
-          <div className="sm:text-right">
-            <p className="font-serif text-2xl leading-snug">
-              Dubay sifati.
+          <div className="text-right">
+            <p className="text-sm leading-snug font-semibold">
+              Dubay matolari. Erkin bichim.
               <br />
-              Sizning o&apos;lchamingizda.
+              Har kuni kiyish uchun.
             </p>
             <Link
               href="/katalog"
-              className="mt-3 inline-flex items-center gap-2 border-b border-ink pb-1 text-sm font-semibold tracking-wide hover:text-gold-deep"
+              className="mt-2 inline-flex items-center gap-2 border-b border-ink/60 pb-0.5 text-xs tracking-wide hover:text-gold-deep"
             >
-              Katalogga o&apos;tish <span aria-hidden="true">→</span>
+              Katalogni ko&apos;rish <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>

@@ -52,12 +52,12 @@ export function HangerRail({ products }: { products: Product[] }) {
     <div className="relative">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[22px] z-10 h-[3px] rounded-full bg-gradient-to-r from-[#c9bfae] via-[#efe8dc] to-[#b9ad99] shadow-[0_1px_2px_rgba(0,0,0,0.15)]"
+        className="pointer-events-none absolute inset-x-0 top-[13px] h-[3px] bg-gradient-to-b from-[#e9e9e9] via-[#b8b8b8] to-[#8f8f8f] shadow-[0_2px_3px_rgba(0,0,0,0.12)]"
       />
       <ul
         ref={scroller}
         aria-label="Relsdagi abayalar"
-        className="no-scrollbar relative flex cursor-grab snap-x snap-proximity gap-2 overflow-x-auto px-[6vw] pb-6 select-none active:cursor-grabbing sm:gap-4"
+        className="no-scrollbar relative flex cursor-grab snap-x snap-proximity items-start overflow-x-auto px-3 pt-1 pb-8 select-none active:cursor-grabbing sm:px-6"
         onPointerDown={(e) => {
           if (e.pointerType !== "mouse" || !scroller.current) return;
           drag.current = { x: e.clientX, left: scroller.current.scrollLeft, moved: false };
@@ -83,22 +83,26 @@ export function HangerRail({ products }: { products: Product[] }) {
         }}
       >
         {products.map((p, i) => {
+          const withHanger = Boolean(p.railImage);
           const src = p.railImage ?? mainImage(p)?.thumbUrl ?? "";
-          const cutout = isCutout(src);
+          const cutout = withHanger || isCutout(src);
           return (
-            <li key={p.id} className="hang-item w-[40vw] max-w-[220px] shrink-0 snap-center sm:w-[18vw] lg:w-[13vw]">
+            <li key={p.id} className="hang-item w-[30vw] max-w-[170px] shrink-0 snap-center sm:w-[15vw] lg:w-[9vw]">
               <Link
                 href={`/abaya/${p.slug}`}
                 aria-label={`${p.name}, ${formatSom(p.price)}`}
-                className="block rounded-2xl outline-offset-4"
+                className="block rounded-xl outline-offset-4"
                 draggable={false}
               >
                 <div className="hang relative" style={{ animationDelay: `${(i % 5) * 40}ms` }}>
-                  <Hook />
-                  <div className="absolute top-9 left-[58%] z-20 flex flex-col items-center" aria-hidden="true">
-                    <span className="h-5 w-px bg-muted/60" />
-                    <span className="-mt-px rotate-6 rounded-[3px] border border-line bg-surface px-2 py-1 text-[11px] font-semibold tracking-wide whitespace-nowrap text-ink shadow-sm">
-                      {formatSom(p.price)}
+                  {!withHanger && <Hook />}
+                  <div
+                    className={`absolute z-20 flex flex-col items-center ${withHanger ? "top-[4.5%] left-[54%]" : "top-9 left-[56%]"}`}
+                    aria-hidden="true"
+                  >
+                    <span className="h-3 w-px bg-muted/50" />
+                    <span className="-mt-px rotate-3 rounded-[2px] border border-line bg-white px-1.5 py-0.5 text-[10px] font-semibold tracking-wide whitespace-nowrap text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]">
+                      {formatSom(p.price).replace(" so'm", "")}
                     </span>
                   </div>
                   {src && (
@@ -107,11 +111,13 @@ export function HangerRail({ products }: { products: Product[] }) {
                       src={src}
                       alt={p.name}
                       draggable={false}
-                      loading={i < 6 ? "eager" : "lazy"}
+                      loading={i < 8 ? "eager" : "lazy"}
                       className={
-                        cutout
-                          ? "-mt-3 aspect-[3/5] w-full object-contain drop-shadow-[0_18px_18px_rgba(40,30,20,0.18)]"
-                          : "-mt-1 aspect-[3/5] w-full rounded-t-[45%] rounded-b-md object-cover shadow-[0_18px_30px_-12px_rgba(40,30,20,0.35)]"
+                        withHanger
+                          ? "block h-auto w-full drop-shadow-[0_12px_14px_rgba(30,25,20,0.16)]"
+                          : cutout
+                            ? "-mt-3 aspect-[3/5] w-full object-contain drop-shadow-[0_18px_18px_rgba(40,30,20,0.18)]"
+                            : "-mt-1 aspect-[3/5] w-full rounded-t-[45%] rounded-b-md object-cover shadow-[0_18px_30px_-12px_rgba(40,30,20,0.35)]"
                       }
                     />
                   )}

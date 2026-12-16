@@ -1,19 +1,15 @@
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { rm } from "node:fs/promises";
 import path from "node:path";
 import { hashPassword } from "../src/lib/auth/password";
-import { slugify } from "../src/lib/format";
 import { createJsonStore } from "../src/lib/store/json-store";
-import { SEED_CATEGORIES, SEED_PALETTE, SEED_PRODUCTS, SEED_REGIONS, abayaSvg } from "../src/lib/store/seed";
+import { SEED_CATEGORIES, SEED_PALETTE, SEED_PRODUCTS, SEED_REGIONS } from "../src/lib/store/seed";
 
 const DEMO_ADMIN = { email: "admin@barno.local", password: "demo-parol-2026" };
 
 async function main() {
   const root = process.cwd();
   const dbFile = path.join(root, ".data", "db.json");
-  const seedDir = path.join(root, "public", "seed");
   await rm(dbFile, { force: true });
-  await rm(seedDir, { recursive: true, force: true });
-  await mkdir(seedDir, { recursive: true });
 
   const store = createJsonStore(dbFile, path.join(root, "public", "uploads"), "/uploads");
   await store.saveRegions(SEED_REGIONS);
@@ -22,14 +18,11 @@ async function main() {
 
   let sort = 0;
   for (const p of SEED_PRODUCTS) {
-    const slug = slugify(p.name);
-    const colors = [];
-    for (const [i, name] of p.colors.entries()) {
-      const hex = SEED_PALETTE.find((x) => x.name === name)!.hex;
-      const file = `${slug}-${i + 1}.svg`;
-      await writeFile(path.join(seedDir, file), abayaSvg(hex));
-      colors.push({ name, hex, images: [{ url: `/seed/${file}`, thumbUrl: `/seed/${file}` }] });
-    }
+    const colors = p.colors.map((name, i) => ({
+      name,
+      hex: SEED_PALETTE.find((x) => x.name === name)!.hex,
+      images: [{ url: `/seed/photos/${p.photos[i]}.webp`, thumbUrl: `/seed/photos/${p.photos[i]}-t.webp` }],
+    }));
     const saved = await store.saveProduct({
       name: p.name,
       description: p.description,
@@ -42,7 +35,7 @@ async function main() {
       colors,
       stock: [],
       onRail: p.onRail,
-      railImage: null,
+      railImage: p.onRail ? `/seed/photos/${p.photos[0]}.webp` : null,
       isVisible: true,
       sort: sort++,
     });

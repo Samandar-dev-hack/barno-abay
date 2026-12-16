@@ -50,6 +50,7 @@ export type SeedProduct = {
   price: number;
   oldPrice?: number;
   colors: PaletteName[];
+  photos: string[];
   sizes: string[];
   onRail: boolean;
   description: string;
@@ -59,6 +60,7 @@ export type SeedProduct = {
 export const SEED_PRODUCTS: SeedProduct[] = [
   {
     name: "Qora Dubay abaya",
+    photos: ["qora", "bej"],
     category: "Dubay",
     price: 450000,
     colors: ["Qora", "Bej"],
@@ -70,6 +72,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Krep kimono abaya",
+    photos: ["yashil", "qora-oddiy"],
     category: "Kundalik",
     price: 380000,
     colors: ["To'q yashil", "Qora"],
@@ -79,6 +82,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Shokolad ipak abaya",
+    photos: ["shokolad"],
     category: "Bayramona",
     price: 690000,
     colors: ["Shokolad"],
@@ -88,6 +92,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Oq sut yozgi abaya",
+    photos: ["oq-sut", "kulrang"],
     category: "Kundalik",
     price: 350000,
     colors: ["Oq sut", "Kulrang"],
@@ -98,6 +103,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Bordo bayramona abaya",
+    photos: ["bordo", "qora-zarhal"],
     category: "Bayramona",
     price: 820000,
     colors: ["Bordo", "Qora"],
@@ -107,6 +113,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Kulrang klassik abaya",
+    photos: ["kulrang"],
     category: "Kundalik",
     price: 420000,
     colors: ["Kulrang"],
@@ -116,6 +123,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Dubay zarhal abaya",
+    photos: ["qora-zarhal"],
     category: "Dubay",
     price: 900000,
     colors: ["Qora"],
@@ -126,6 +134,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Bej kardigan abaya",
+    photos: ["bej"],
     category: "Skidka",
     price: 390000,
     oldPrice: 520000,
@@ -136,6 +145,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "To'q yashil zamonaviy abaya",
+    photos: ["zumrad"],
     category: "Dubay",
     price: 560000,
     colors: ["To'q yashil"],
@@ -145,6 +155,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Qora oddiy abaya",
+    photos: ["qora-oddiy", "kulrang"],
     category: "Skidka",
     price: 350000,
     oldPrice: 450000,
@@ -161,6 +172,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Shokolad belbog'li abaya",
+    photos: ["shokolad", "bej"],
     category: "Skidka",
     price: 480000,
     oldPrice: 600000,
@@ -171,6 +183,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
   },
   {
     name: "Oq sut Dubay abaya",
+    photos: ["oq-sut"],
     category: "Dubay",
     price: 750000,
     colors: ["Oq sut"],
@@ -179,31 +192,3 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     description: "Oq sut rangli nafis Dubay abayasi, marvarid tugmalar bilan.",
   },
 ];
-
-function mix(hex: string, target: number, amount: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => Math.round(c + (target - c) * amount));
-  return `#${ch.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
-}
-
-export function abayaSvg(hex: string): string {
-  const light = mix(hex, 255, 0.18);
-  const dark = mix(hex, 0, 0.28);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 100 560 900">
-<defs>
-<linearGradient id="g" x1="0" x2="1" y1="0" y2="0">
-<stop offset="0" stop-color="${dark}"/><stop offset="0.35" stop-color="${hex}"/><stop offset="0.55" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/>
-</linearGradient>
-<linearGradient id="s" x1="0" x2="0" y1="0" y2="1">
-<stop offset="0" stop-color="${hex}"/><stop offset="1" stop-color="${dark}"/>
-</linearGradient>
-</defs>
-<path d="M168 150 Q118 160 104 214 L40 520 Q34 552 66 556 L112 560 L150 330 Z" fill="url(#s)"/>
-<path d="M432 150 Q482 160 496 214 L560 520 Q566 552 534 556 L488 560 L450 330 Z" fill="url(#s)"/>
-<path d="M246 112 Q300 140 354 112 L432 150 Q456 160 462 214 L520 960 Q300 992 80 960 L138 214 Q144 160 168 150 Z" fill="url(#g)"/>
-<path d="M246 112 Q300 150 354 112 Q300 128 246 112 Z" fill="${dark}"/>
-<path d="M300 150 L300 968" stroke="${dark}" stroke-opacity="0.35" stroke-width="3"/>
-<path d="M210 260 Q196 600 170 950" fill="none" stroke="${dark}" stroke-opacity="0.25" stroke-width="4"/>
-<path d="M390 260 Q404 600 430 950" fill="none" stroke="${dark}" stroke-opacity="0.25" stroke-width="4"/>
-</svg>`;
-}
