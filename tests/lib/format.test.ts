@@ -37,3 +37,14 @@ describe("slugify", () => {
     expect(slugify("Oʻzbek gʻoyasi")).toBe("ozbek-goyasi");
   });
 });
+
+describe("formatWhen", () => {
+  const now = new Date("2026-12-16T12:00:00.000Z");
+  it("uses Tashkent time with today and yesterday words", async () => {
+    const { formatWhen } = await import("@/lib/format");
+    expect(formatWhen("2026-12-16T09:32:00.000Z", now)).toBe("bugun 14:32");
+    expect(formatWhen("2026-12-15T20:05:00.000Z", now)).toBe("bugun 01:05");
+    expect(formatWhen("2026-12-15T09:32:00.000Z", now)).toBe("kecha 14:32");
+    expect(formatWhen("2026-11-03T04:00:00.000Z", now)).toBe("3-noy, 09:00");
+  });
+});
