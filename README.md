@@ -1,6 +1,30 @@
 # Abays by Barno — onlayn do'kon
 
-@barno_abayas uchun sayt: mijozlar abayani tanlab, rang va razmerini belgilab, saytning o'zidan buyurtma beradi.
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 16">
+  <img src="https://img.shields.io/badge/React-19-20232A?style=flat-square&logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4">
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white" alt="Vitest">
+</p>
+
+**In English:** an online store for the abaya brand Abays by Barno. Customers browse the catalog, pick a colour and
+size, and order right on the site. The owner manages products, photos, stock, delivery prices by region and orders
+from a phone-friendly admin panel, and gets every new order in Telegram. A built-in AI studio turns a quick phone
+snapshot into a clean product photo on a hanger.
+
+| Part | Stack |
+|---|---|
+| Shop and admin panel | Next.js 16 (App Router), React 19, Tailwind CSS 4, Zod |
+| Data and images | Supabase (PostgreSQL + Storage); local JSON fallback for development |
+| Notifications | Telegram bot |
+| AI product photos | Google Gemini |
+| Quality | Vitest, Testing Library, ESLint, TypeScript strict checks |
+
+---
+
+Instagram'dagi barno_abayas uchun sayt: mijozlar abayani tanlab, rang va razmerini belgilab, saytning o'zidan buyurtma beradi.
 Barno esa mahsulotlarni, rasmlarni, bor/tugadi holatini, yetkazish narxlarini va buyurtmalarni telefonidan boshqaradi.
 
 - Dizayn va qarorlar: `docs/superpowers/specs/2026-12-16-barno-abayas-design.md`
